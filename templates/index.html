@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help mee!!! - Symptom Logger & Suggestion System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .symptom-item {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .symptom-item:hover {
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #229954);
+            border: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+            border: none;
+        }
+
+        .results-container {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .emergency {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        .age-alert-red {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #8b0000;
+        }
+
+        .age-alert-yellow {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #d68910;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .risk-score {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .risk-low { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .risk-moderate { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; }
+        .risk-urgent { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .risk-emergency { background: linear-gradient(135deg, #8e44ad, #9b59b6); color: white; }
+
+        .suggestion-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--secondary-color);
+        }
+
+        .history-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .history-item {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .severity-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .severity-mild { background: #d4edda; color: #155724; }
+        .severity-moderate { background: #fff3cd; color: #856404; }
+        .severity-severe { background: #f8d7da; color: #721c24; }
+        .severity-critical { background: #d1ecf1; color: #0c5460; }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-heartbeat"></i> Help mee!!!</h1>
+                <p>Symptom Logger & Suggestion System</p>
+            </div>
+
+            <!-- Main Form -->
+            <div class="form-container">
+                <form id="symptomForm">
+                    <!-- Age Input -->
+                    <div class="form-group">
+                        <label for="age" class="form-label">
+                            <i class="fas fa-user"></i> Age
+                        </label>
+                        <input type="number" class="form-control" id="age" name="age" 
+                               min="0" max="120" required placeholder="Enter your age">
+                    </div>
+
+                    <!-- Medical Conditions -->
+                    <div class="form-group">
+                        <label for="conditions" class="form-label">
+                            <i class="fas fa-stethoscope"></i> Existing Medical Conditions
+                        </label>
+                        <select class="form-select" id="conditions" name="conditions" multiple>
+                            <option value="diabetes">Diabetes</option>
+                            <option value="hypertension">Hypertension</option>
+                            <option value="heart_disease">Heart Disease</option>
+                            <option value="asthma">Asthma</option>
+                            <option value="copd">COPD</option>
+                            <option value="cancer">Cancer</option>
+                            <option value="immunocompromised">Immunocompromised</option>
+                            <option value="pregnancy">Pregnancy</option>
+                            <option value="none">None</option>
+                        </select>
+                        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple conditions</small>
+                    </div>
+
+                    <!-- Symptoms Section -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-exclamation-triangle"></i> Symptoms
+                        </label>
+                        <div id="symptomsContainer">
+                            <!-- Symptom items will be added here -->
+                        </div>
+                        <button type="button" class="btn btn-outline-primary" id="addSymptom">
+                            <i class="fas fa-plus"></i> Add Symptom
+                        </button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search"></i> Analyze Symptoms
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading Spinner -->
+                <div class="loading" id="loading">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Analyzing...</span>
+                    </div>
+                    <p class="mt-3">Analyzing your symptoms...</p>
+                </div>
+
+                <!-- Results -->
+                <div class="results-container" id="results">
+                    <h3><i class="fas fa-chart-line"></i> Analysis Results</h3>
+                    
+                    <div id="riskScore" class="risk-score"></div>
+                    
+                    <div id="emergencyAlert" class="emergency" style="display: none;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> EMERGENCY ALERT</h4>
+                        <p>Please seek immediate medical attention!</p>
+                    </div>
+                    
+                    <div id="ageAlert" style="display: none;">
+                        <h4><i class="fas fa-user-clock"></i> AGE-BASED ALERT</h4>
+                        <p id="ageAlertMessage"></p>
+                    </div>
+                    
+                    <h4><i class="fas fa-lightbulb"></i> Recommendations</h4>
+                    <div id="suggestions"></div>
+                    
+                    <h4><i class="fas fa-info-circle"></i> Reasoning</h4>
+                    <div id="reasoning" class="alert alert-info"></div>
+                </div>
+
+                <!-- History Section -->
+                <div class="history-container" id="historyContainer">
+                    <h3><i class="fas fa-history"></i> Recent Submissions</h3>
+                    <div id="historyContent"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-success" id="viewHistory" style="display: none;">
+                        <i class="fas fa-history"></i> View History
+                    </button>
+                    <button class="btn btn-danger" id="newAnalysis" style="display: none;">
+                        <i class="fas fa-plus"></i> New Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let symptomCount = 0;
+        const commonSymptoms = [
+            'Chest Pain', 'Difficulty Breathing', 'High Fever', 'Severe Headache',
+            'Cough', 'Sore Throat', 'Nausea', 'Dizziness', 'Fatigue', 'Body Aches',
+            'Runny Nose', 'Sneezing', 'Diarrhea', 'Abdominal Pain', 'Rapid Heartbeat',
+            'Confusion', 'Vision Changes', 'Loss of Consciousness', 'Uncontrolled Bleeding'
+        ];
+
+        // Initialize the form
+        document.addEventListener('DOMContentLoaded', function() {
+            addSymptom(); // Add first symptom field
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('addSymptom').addEventListener('click', addSymptom);
+            document.getElementById('symptomForm').addEventListener('submit', handleSubmit);
+            document.getElementById('viewHistory').addEventListener('click', loadHistory);
+            document.getElementById('newAnalysis').addEventListener('click', resetForm);
+        }
+
+        function addSymptom() {
+            const container = document.getElementById('symptomsContainer');
+            const symptomDiv = document.createElement('div');
+            symptomDiv.className = 'symptom-item';
+            symptomDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Symptom</label>
+                        <select class="form-select symptom-name" name="symptoms[${symptomCount}][name]" required>
+                            <option value="">Select a symptom...</option>
+                            ${commonSymptoms.map(symptom => 
+                                `<option value="${symptom.toLowerCase().replace(' ', '_')}">${symptom}</option>`
+                            ).join('')}
+                            <option value="other">Other (specify below)</option>
+                        </select>
+                        <input type="text" class="form-control mt-2 other-symptom" 
+                               placeholder="Describe your symptom..." style="display: none;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Severity</label>
+                        <select class="form-select symptom-severity" name="symptoms[${symptomCount}][severity]" required>
+                            <option value="">Select severity...</option>
+                            <option value="mild">Mild</option>
+                            <option value="moderate">Moderate</option>
+                            <option value="severe">Severe</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-danger remove-symptom" 
+                                style="display: none;" onclick="removeSymptom(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(symptomDiv);
+            symptomCount++;
+
+            // Show remove button if more than one symptom
+            updateRemoveButtons();
+
+            // Handle "other" symptom selection
+            const symptomSelect = symptomDiv.querySelector('.symptom-name');
+            const otherInput = symptomDiv.querySelector('.other-symptom');
+            
+            symptomSelect.addEventListener('change', function() {
+                if (this.value === 'other') {
+                    otherInput.style.display = 'block';
+                    otherInput.required = true;
+                } else {
+                    otherInput.style.display = 'none';
+                    otherInput.required = false;
+                }
+            });
+        }
+
+        function removeSymptom(button) {
+            button.closest('.symptom-item').remove();
+            updateRemoveButtons();
+        }
+
+        function updateRemoveButtons() {
+            const symptoms = document.querySelectorAll('.symptom-item');
+            const removeButtons = document.querySelectorAll('.remove-symptom');
+            
+            removeButtons.forEach(button => {
+                button.style.display = symptoms.length > 1 ? 'block' : 'none';
+            });
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // Collect form data
+            const formData = {
+                age: parseInt(document.getElementById('age').value),
+                conditions: Array.from(document.getElementById('conditions').selectedOptions).map(opt => opt.value),
+                symptoms: []
+            };
+
+            // Collect symptoms
+            document.querySelectorAll('.symptom-item').forEach(item => {
+                const name = item.querySelector('.symptom-name').value;
+                const severity = item.querySelector('.symptom-severity').value;
+                const otherInput = item.querySelector('.other-symptom');
+                
+                if (name && severity) {
+                    const symptomName = name === 'other' ? otherInput.value : name;
+                    formData.symptoms.push({
+                        name: symptomName,
+                        severity: severity
+                    });
+                }
+            });
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    displayResults(result);
+                } else {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(result) {
+            const resultsDiv = document.getElementById('results');
+            const riskScoreDiv = document.getElementById('riskScore');
+            const emergencyAlert = document.getElementById('emergencyAlert');
+            const ageAlert = document.getElementById('ageAlert');
+            const ageAlertMessage = document.getElementById('ageAlertMessage');
+            const suggestionsDiv = document.getElementById('suggestions');
+            const reasoningDiv = document.getElementById('reasoning');
+
+            // Display risk score
+            riskScoreDiv.textContent = `Risk Score: ${result.risk_score}`;
+            riskScoreDiv.className = `risk-score risk-${result.emergency_level}`;
+
+            // Show emergency alert if needed
+            if (result.emergency_level === 'emergency') {
+                emergencyAlert.style.display = 'block';
+            } else {
+                emergencyAlert.style.display = 'none';
+            }
+
+            // Check for age-based alerts in suggestions
+            const ageAlertRed = result.suggestions.find(s => s.includes('🔴 AGE ALERT'));
+            const ageAlertYellow = result.suggestions.find(s => s.includes('🟡 AGE ALERT'));
+            
+            if (ageAlertRed) {
+                ageAlert.className = 'age-alert-red';
+                ageAlertMessage.innerHTML = 'Enhanced monitoring recommended due to age > 55';
+                ageAlert.style.display = 'block';
+            } else if (ageAlertYellow) {
+                ageAlert.className = 'age-alert-yellow';
+                ageAlertMessage.innerHTML = 'Regular checkup recommended for your age group';
+                ageAlert.style.display = 'block';
+            } else {
+                ageAlert.style.display = 'none';
+            }
+
+            // Display suggestions
+            suggestionsDiv.innerHTML = '';
+            result.suggestions.forEach(suggestion => {
+                const suggestionDiv = document.createElement('div');
+                suggestionDiv.className = 'suggestion-item';
+                suggestionDiv.innerHTML = suggestion;
+                suggestionsDiv.appendChild(suggestionDiv);
+            });
+
+            // Display reasoning
+            reasoningDiv.textContent = result.reasoning;
+
+            // Show results and action buttons
+            resultsDiv.style.display = 'block';
+            document.getElementById('viewHistory').style.display = 'inline-block';
+            document.getElementById('newAnalysis').style.display = 'inline-block';
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const history = await response.json();
+
+                if (response.ok) {
+                    displayHistory(history);
+                } else {
+                    throw new Error(history.error || 'Failed to load history');
+                }
+            } catch (error) {
+                alert('Error loading history: ' + error.message);
+            }
+        }
+
+        function displayHistory(history) {
+            const historyContainer = document.getElementById('historyContainer');
+            const historyContent = document.getElementById('historyContent');
+
+            if (history.length === 0) {
+                historyContent.innerHTML = '<p class="text-muted">No previous submissions found.</p>';
+            } else {
+                historyContent.innerHTML = '';
+                history.forEach(item => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    const timestamp = new Date(item.timestamp).toLocaleString();
+                    const symptomsList = item.symptoms.map(s => 
+                        `${s.name} <span class="severity-badge severity-${s.severity}">${s.severity}</span>`
+                    ).join(', ');
+                    
+                    historyItem.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6><i class="fas fa-clock"></i> ${timestamp}</h6>
+                                <p><strong>Age:</strong> ${item.age} | <strong>Risk Score:</strong> ${item.risk_score}</p>
+                                <p><strong>Symptoms:</strong> ${symptomsList}</p>
+                                <p><strong>Emergency Level:</strong> <span class="badge bg-${getEmergencyColor(item.emergency_level)}">${item.emergency_level}</span></p>
+                            </div>
+                        </div>
+                    `;
+                    historyContent.appendChild(historyItem);
+                });
+            }
+
+            historyContainer.style.display = 'block';
+        }
+
+        function getEmergencyColor(level) {
+            const colors = {
+                'low': 'success',
+                'moderate': 'warning',
+                'urgent': 'danger',
+                'emergency': 'dark'
+            };
+            return colors[level] || 'secondary';
+        }
+
+        function resetForm() {
+            document.getElementById('symptomForm').reset();
+            document.getElementById('symptomsContainer').innerHTML = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('historyContainer').style.display = 'none';
+            document.getElementById('viewHistory').style.display = 'none';
+            document.getElementById('newAnalysis').style.display = 'none';
+            symptomCount = 0;
+            addSymptom();
+        }
+    </script>
+</body>
+</html>
